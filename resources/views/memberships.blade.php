@@ -93,10 +93,17 @@
                                 @enderror
                             </div>
                             <div class="form-group col-md-6">
-                                <label class="">Institute</label>
-                                {{ html()->text('institute', old('institute'))->class('form-control')->placeholder('Institute') }}
+                                <label class="req" for="institute">College / Institute</label>
+                                {{ html()->text('institute', old('institute'))->class('form-control')->maxlength(100)->placeholder('College / Institute')->required() }}
                                 @error('institute')
                                 <small class="text-danger">{{ $errors->first('institute') }}</small>
+                                @enderror
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label class="req" for="university">University</label>
+                                {{ html()->text('university', old('university'))->class('form-control')->maxlength(255)->placeholder('University')->required() }}
+                                @error('university')
+                                <small class="text-danger">{{ $errors->first('university') }}</small>
                                 @enderror
                             </div>
                             <div class="form-group col-md-6">

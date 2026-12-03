@@ -91,8 +91,10 @@
                                         <div class="row details-about">
                                             <div class="col-sm-6">
                                                 <div class="your-details">
-                                                    <h6 class="f-w-600">Institute:</h6>
-                                                    <p>{{ $member->institute }}</p>
+                                                    <h6 class="f-w-600">College / Institute:</h6>
+                                                    <p>{{ $member->institute ?: '—' }}</p>
+                                                    <h6 class="f-w-600">University:</h6>
+                                                    <p>{{ $member->university ?: '—' }}</p>
                                                 </div>
                                             </div>
                                             <div class="col-sm-6">

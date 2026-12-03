@@ -80,10 +80,17 @@
                                         @enderror
                                     </div>
                                     <div class="col-md-3">
-                                        <label class="col-form-label pt-0 req" for="institute">Institute </label>
-                                        {{ html()->text('institute', $member->institute)->class('form-control')->placeholder('Institute') }}
+                                        <label class="col-form-label pt-0 req" for="institute">College / Institute</label>
+                                        {{ html()->text('institute', old('institute', $member->institute))->class('form-control')->maxlength(100)->placeholder('College / Institute')->required() }}
                                         @error('institute')
                                         <small class="text-danger">{{ $errors->first('institute') }}</small>
+                                        @enderror
+                                    </div>
+                                    <div class="col-md-3">
+                                        <label class="col-form-label pt-0 req" for="university">University</label>
+                                        {{ html()->text('university', old('university', $member->university))->class('form-control')->maxlength(255)->placeholder('University')->required() }}
+                                        @error('university')
+                                        <small class="text-danger">{{ $errors->first('university') }}</small>
                                         @enderror
                                     </div>
                                     <div class="col-md-3">

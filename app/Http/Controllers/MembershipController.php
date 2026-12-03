@@ -86,9 +86,11 @@ class MembershipController extends Controller
             'passport_number' => 'required_if:type,==,overseas',
             /*'civil_id' => 'required_if:type,==,primary|required_if:type,==,associate|numeric|digits:12',*/
             'civil_id' => 'required',
+            'institute' => 'required|string|max:100',
+            'university' => 'required|string|max:255',
             'profession' => 'required_if:type,==,primary|required_if:type,==,overseas',
             'qualification' => 'required_if:type,==,primary|required_if:type,==,overseas',
-        ]);
+        ], [], ['institute' => 'College / Institute']);
         $input = $request->except(array('kw_primary_contact_number_country', 'kw_secondary_contact_number_country'));
         $input['kw_primary_contact_number'] = $request->kw_primary_contact_number_country . $request->kw_primary_contact_number;
         $input['kw_secondary_contact_number'] = $request->kw_secondary_contact_number_country . $request->kw_secondary_contact_number;
@@ -151,7 +153,9 @@ class MembershipController extends Controller
             'email' => 'required|email:rfs,dns|unique:memberships,email,' . $id,
             'type' => 'required',
             'civil_id' => 'required',
-        ]);
+            'institute' => 'required|string|max:100',
+            'university' => 'required|string|max:255',
+        ], [], ['institute' => 'College / Institute']);
         $input = $request->except(array('skills', 'send_renewal_notification_email'));
         if ($request->file('photo')) :
             $url = uploadFile($request->file('photo'), $path = 'member/photos');

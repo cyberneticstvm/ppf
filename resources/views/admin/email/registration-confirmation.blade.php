@@ -2,19 +2,14 @@
 <html>
 
 <head>
-    <title>PPF Kuwait Registration Confirmation</title>
+    <title>PPF Kuwait Membership Application Received</title>
 </head>
 
 <body>
-    Dear {{ $data['name'] }},
-    <p>You've successfully registered with PPF Kuwait. Your login credenetials are below and recommend to change the password immediately.</p>
-    <p>Username: {{ $data['membership_number'] }}</p>
-    <p>Password: {{ $data['membership_number'] }}</p>
-    <a href="https://ppfkuwait.org/login" target="_blank">Click here to login</a>
-    <br />
-    <br />
-    Regards,<br />
-    PPF Kuwait.
+    <p>Dear {{ $memberName }},</p>
+    <p>Thank you for applying for membership with PPF Kuwait. We have received your application.</p>
+    <p>Our membership team will review your application and email you once a decision has been made.</p>
+    <p>Kind regards,<br />PPF Kuwait Membership Team</p>
 </body>
 
 </html>

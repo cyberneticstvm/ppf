@@ -2,18 +2,16 @@
 <html>
 
 <head>
-    <title>PPF Kuwait - Membership Status Update Notification</title>
+    <title>PPF Kuwait Membership Renewal Confirmed</title>
 </head>
 
 <body>
-    Dear {{ $data->name }},<br /><br />
-
-    We are pleased to inform you that your membership has been successfully renewed.
-
-    Your membership is now active and valid until {{ $data->next_renewal_date }}, ensuring uninterrupted access to all associated benefits and services.<br /><br />
-
-    Warm Regards,<br />
-    PPF Ex Com
+    <p>Dear {{ $memberName }},</p>
+    <p>Your PPF Kuwait membership has been successfully renewed. Thank you for continuing to be part of PPF Kuwait.</p>
+    @if ($nextRenewalDate !== null)
+        <p>Your next renewal date is {{ $nextRenewalDate }}.</p>
+    @endif
+    <p>Kind regards,<br />PPF Kuwait Membership Team</p>
 </body>
 
 </html>

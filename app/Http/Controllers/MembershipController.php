@@ -3,6 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Exports\MembersExport;
+use App\Mail\MembershipApprovedEmail;
+use App\Mail\MembershipRejectedEmail;
+use App\Mail\MembershipStatusUpdateEmail;
 use App\Mail\RegistrationConfirmationEmail;
 use App\Mail\RenewalNotificationEmail;
 use App\Models\Governorate;
@@ -18,7 +21,9 @@ use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel;
 
 class MembershipController extends Controller
@@ -108,7 +113,7 @@ class MembershipController extends Controller
                 $input['user_id'] = $user->id;
                 Membership::create($input);
             });
-            Mail::to($request->email)->send(new RegistrationConfirmationEmail($input));
+            Mail::to($request->email)->send(new RegistrationConfirmationEmail($request->name));
         } catch (Exception $e) {
             return redirect()->back()->with("error", $e->getMessage())->withInput($request->all());
         }
@@ -163,7 +168,7 @@ class MembershipController extends Controller
         endif;
         try {
             DB::transaction(function () use ($id, $input, $request) {
-                $member = Membership::findOrFail($id);
+                $member = Membership::lockForUpdate()->findOrFail($id);
                 $member->update($input);
                 if ($request->skills) :
                     $skills = [];
@@ -177,14 +182,62 @@ class MembershipController extends Controller
                     MemberSkillSet::insert($skills);
                 endif;
                 User::where('username', $member->membership_number)->update(['email' => $request->email, 'type' => $request->type]);
-                if ($request->send_renewal_notification_email):
-                    Mail::to($member->email)->send(new RenewalNotificationEmail($request));
-                endif;
+
+                if ($request->routeIs('member.update')) {
+                    $this->sendMembershipUpdateEmail($member, $request);
+                }
             });
         } catch (Exception $e) {
             return redirect()->back()->with("error", $e->getMessage());
         }
         return redirect()->back()->with("success", "Member details updated successfully!");
+    }
+
+    private function sendMembershipUpdateEmail(Membership $member, Request $request): void
+    {
+        if ($member->wasChanged('approval_status')) {
+            if ($request->user()->type === 'admin') {
+                match ($member->approval_status) {
+                    'approved' => $this->sendApprovalEmail($member),
+                    'rejected' => Mail::to($member->email)->send(new MembershipRejectedEmail($member->name)),
+                    'pending' => Mail::to($member->email)->send(new MembershipStatusUpdateEmail($member->name)),
+                    default => null,
+                };
+            }
+
+            return;
+        }
+
+        if ($member->approval_status !== 'approved') {
+            return;
+        }
+
+        $renewalStatusChanged = $member->wasChanged('renewal_status');
+        if ($member->renewal_status === 'renewed' && ($renewalStatusChanged || $request->boolean('send_renewal_notification_email'))) {
+            Mail::to($member->email)->send(new RenewalNotificationEmail(
+                $member->name,
+                $member->next_renewal_date?->format('j F Y'),
+            ));
+        } elseif ($member->renewal_status === 'pending' && $renewalStatusChanged) {
+            Mail::to($member->email)->send(new MembershipStatusUpdateEmail($member->name, forRenewal: true));
+        }
+    }
+
+    private function sendApprovalEmail(Membership $member): void
+    {
+        $user = User::where('username', $member->membership_number)->first();
+        if (! $user) {
+            throw new \RuntimeException('A login account could not be found for this member.');
+        }
+
+        // Replace the default password and preserve any password the member already set.
+        $temporaryPassword = null;
+        if (Hash::check($member->membership_number, $user->password)) {
+            $temporaryPassword = Str::random(24);
+            $user->update(['password' => $temporaryPassword]);
+        }
+
+        Mail::to($member->email)->send(new MembershipApprovedEmail($member->name, $user->username, $temporaryPassword));
     }
 
     /**

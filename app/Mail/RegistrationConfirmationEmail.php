@@ -3,7 +3,6 @@
 namespace App\Mail;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -16,11 +15,8 @@ class RegistrationConfirmationEmail extends Mailable
     /**
      * Create a new message instance.
      */
-    public $data;
-
-    public function __construct($data)
+    public function __construct(public string $memberName)
     {
-        $this->data = $data;
     }
 
     /**
@@ -29,7 +25,7 @@ class RegistrationConfirmationEmail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'PPF Kuwait Registration Confirmation',
+            subject: 'PPF Kuwait Membership Application Received',
         );
     }
 
@@ -40,7 +36,6 @@ class RegistrationConfirmationEmail extends Mailable
     {
         return new Content(
             view: 'admin.email.registration-confirmation',
-            with: ['data' => $this->data]
         );
     }
 
